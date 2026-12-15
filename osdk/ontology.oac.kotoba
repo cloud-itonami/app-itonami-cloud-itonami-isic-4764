@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-4764
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.toygameretailops.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-4764")
+  (:iri-base "https://itonami.cloud/ns/toy-game-retail-ops#")
+
+  (class :toy-game-retail-ops/RetailTransaction
+    (:extends [:kotoba/Resource])
+    (:implements [:toy-game-retail-ops/DomainGovernedArtifact])
+    (:primary-key :toy-game-retail-ops/entityId)
+    (:required [:toy-game-retail-ops/entityId :toy-game-retail-ops/transactionType :toy-game-retail-ops/totalAmount :toy-game-retail-ops/occurredAt :toy-game-retail-ops/isReversed])
+    (:invariant "The governor must never allow a phase transition while any unresolved SafetyConcernFlag with severityLevel >= 4 exists for the current phase")
+    (:meaning "Supervising actor that orchestrates the toy-game retail operations lifecycle through a langgraph StateGraph superstep loop with interrupts a"))
+
+  (class :toy-game-retail-ops/InventoryItem
+    (:extends [:kotoba/Resource])
+    (:implements [:toy-game-retail-ops/DomainGovernedArtifact])
+    (:primary-key :toy-game-retail-ops/entityId)
+    (:required [:toy-game-retail-ops/entityId :toy-game-retail-ops/productName :toy-game-retail-ops/quantityOnHand :toy-game-retail-ops/reorderThreshold :toy-game-retail-ops/lastRestockedAt])
+    (:invariant "Advisor recommendations must be advisory-only; no advisor output may directly mutate InventoryItem.quantityOnHand or FloorStaffAssignment re")
+    (:meaning "Advisory actor that recommends reorder quantities, staff scheduling adjustments, and vendor order timing based on inventory levels and trans"))
+
+  (class :toy-game-retail-ops/VendorOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:toy-game-retail-ops/DomainGovernedArtifact])
+    (:primary-key :toy-game-retail-ops/entityId)
+    (:required [:toy-game-retail-ops/entityId :toy-game-retail-ops/vendorName :toy-game-retail-ops/orderAmount :toy-game-retail-ops/placedAt :toy-game-retail-ops/isFulfilled])
+    (:invariant "Every mutation to RetailTransaction, VendorOrder, or SafetyConcernFlag must produce an immutable audit-ledger entry with timestamp and actor")
+    (:meaning "Persistence layer backed by in-memory or Datomic stores that maintains the audit ledger of all retail transactions, vendor orders, and safet"))
+
+  (class :toy-game-retail-ops/FloorStaffAssignment
+    (:extends [:kotoba/Resource])
+    (:implements [:toy-game-retail-ops/DomainGovernedArtifact])
+    (:primary-key :toy-game-retail-ops/entityId)
+    (:required [:toy-game-retail-ops/entityId :toy-game-retail-ops/staffName :toy-game-retail-ops/shiftStart :toy-game-retail-ops/shiftEnd :toy-game-retail-ops/isActive])
+    (:invariant "PhysicsSpec must declare at least one probe per operation phase to ensure the governor can detect phase-completion conditions.")
+    (:meaning "Declarative specification (physics.edn) defining process-physics constraints for the operations simulation, consumed by kotoba.robotics solv"))
+
+  (class :toy-game-retail-ops/SafetyConcernFlag
+    (:extends [:kotoba/Resource])
+    (:implements [:toy-game-retail-ops/DomainGovernedArtifact])
+    (:primary-key :toy-game-retail-ops/entityId)
+    (:required [:toy-game-retail-ops/entityId :toy-game-retail-ops/concernDescription :toy-game-retail-ops/severityLevel :toy-game-retail-ops/raisedAt :toy-game-retail-ops/isResolved])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A flagged product-safety concern raised for a specific toy or game item."))
+
+  (class :toy-game-retail-ops/StoreOperationPhase
+    (:extends [:kotoba/Resource])
+    (:implements [:toy-game-retail-ops/DomainGovernedArtifact])
+    (:primary-key :toy-game-retail-ops/entityId)
+    (:required [:toy-game-retail-ops/entityId :toy-game-retail-ops/phaseName :toy-game-retail-ops/enteredAt :toy-game-retail-ops/isTerminal :toy-game-retail-ops/superstepCount])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A phase in the toy-game retail operations lifecycle managed by the governor actor."))
+
+  (relation :toy-game-retail-ops/transactionForItem
+    (:from :toy-game-retail-ops/RetailTransaction)
+    (:to :toy-game-retail-ops/InventoryItem)
+    (:foreign-key :toy-game-retail-ops/entityId))
+
+  (relation :toy-game-retail-ops/orderForItem
+    (:from :toy-game-retail-ops/VendorOrder)
+    (:to :toy-game-retail-ops/InventoryItem)
+    (:foreign-key :toy-game-retail-ops/entityId))
+
+  (relation :toy-game-retail-ops/safetyFlagForItem
+    (:from :toy-game-retail-ops/SafetyConcernFlag)
+    (:to :toy-game-retail-ops/InventoryItem)
+    (:foreign-key :toy-game-retail-ops/entityId))
+
+  (relation :toy-game-retail-ops/staffAssignedToPhase
+    (:from :toy-game-retail-ops/FloorStaffAssignment)
+    (:to :toy-game-retail-ops/StoreOperationPhase)
+    (:foreign-key :toy-game-retail-ops/entityId))
+
+  (relation :toy-game-retail-ops/phaseContainsTransaction
+    (:from :toy-game-retail-ops/StoreOperationPhase)
+    (:to :toy-game-retail-ops/RetailTransaction)
+    (:foreign-key :toy-game-retail-ops/entityId))
+
+  (action :toy-game-retail-ops/log-retail-transaction
+    (:target :toy-game-retail-ops/RetailTransaction)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a new sale or return transaction in the store ledger."))
+
+  (action :toy-game-retail-ops/flag-safety-concern
+    (:target :toy-game-retail-ops/SafetyConcernFlag)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Raises a new product-safety concern flag against an inventory item."))
+
+  (action :toy-game-retail-ops/place-vendor-order
+    (:target :toy-game-retail-ops/VendorOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new purchase order with a registered toy/game merchandise vendor."))
+
+  (action :toy-game-retail-ops/assign-floor-staff
+    (:target :toy-game-retail-ops/FloorStaffAssignment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Schedules a staff member to a store-floor shift."))
+
+  (action :toy-game-retail-ops/advance-operation-phase
+    (:target :toy-game-retail-ops/StoreOperationPhase)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Transitions the store operations lifecycle to the next phase via the governor superstep loop."))
+
+)
