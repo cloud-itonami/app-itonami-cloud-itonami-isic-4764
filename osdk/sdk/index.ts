@@ -1,22 +1,16 @@
-export {
-  advanceOperationPhase,
-  assignFloorStaff,
-  flagSafetyConcern,
-  logRetailTransaction,
-  placeVendorOrder,
-} from './ontology/actions.js';
+export { confirmTaxonomyScheme, recordCrosswalkEdge, registerConceptNode } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
 export {} from './ontology/agents.js';
 export * as $Agents from './ontology/agents.js';
 export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
-  FloorStaffAssignment,
-  InventoryItem,
-  RetailTransaction,
-  SafetyConcernFlag,
-  StoreOperationPhase,
-  VendorOrder,
+  RepositoryAnchor,
+  Isic4764ConceptNode,
+  Isic4764CrosswalkEdge,
+  Isic4764Receipt,
+  Isic4764SchemeEntry,
+  BunruiTaikeiScheme,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';
