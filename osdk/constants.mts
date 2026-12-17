@@ -1,11 +1,33 @@
 export const REPO_FULL_NAME = "cloud-itonami/app-itonami-cloud-itonami-isic-4764" as const;
 export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami-cloud-itonami-isic-476-v1" as const;
-export const ONTOLOGY_NAMESPACE = "cloud.itonami.toygameretailops" as const;
+export const ONTOLOGY_NAMESPACE = "cloud.itonami.isic4764" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiCloudItonamiIsic4764" as const;
-export const ONTOLOGY_DISPLAY_NAME = "ToyGameRetailAdvisor Ontology" as const;
-export const ONTOLOGY_SUMMARY = "Ontology for ISIC Rev.5 4764 retail operations covering sales transactions, inventory, vendor supply coordination, floor-staff scheduling, and product-safety-concern flagging for specialized games and" as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
-export const SDK_PACKAGE_NAME = "@itonami/toy-game-retail-ops-osdk/1" as const;
+export const ONTOLOGY_DISPLAY_NAME = "ISIC-4764 Canonical Taxonomy" as const;
+export const ONTOLOGY_SUMMARY = "ISIC-4764: cloud-itonami-isic-4764" as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "confirmed" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.BunruiTaikeiScheme" as const;
+export const CANONICAL_PARENT_INTERFACE = "oac.SangyoKeizaiBunrui" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.BunruiTaikeiScheme)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "isic4764ToRepositoryAnchor",
+    "fromObject": "Isic4764SchemeEntry",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "isic4764ToCanonicalParent",
+    "fromObject": "Isic4764SchemeEntry",
+    "targetObject": "oac.BunruiTaikeiScheme",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 9 as const;
+export const SDK_PACKAGE_NAME = "@itonami/isic-4764-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
 export const RESERVED_YATAVERSE_PORT = 8788 as const;
@@ -17,33 +39,23 @@ export const GOVERNANCE_STATUSES = ["admitted", "passed", "recorded", "blocked"]
 export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 
 export const OBJECT_TYPE_PRIMARY_KEYS = {
-  "RetailTransaction": "entityId",
-  "InventoryItem": "entityId",
-  "VendorOrder": "entityId",
-  "FloorStaffAssignment": "entityId",
-  "SafetyConcernFlag": "entityId",
-  "StoreOperationPhase": "entityId"
+  "Isic4764SchemeEntry": "schemeEntryId",
+  "Isic4764ConceptNode": "conceptNodeId",
+  "Isic4764CrosswalkEdge": "crosswalkEdgeId",
+  "Isic4764Receipt": "receiptId"
 } as const;
 export const ACTION_BINDINGS = {
-  "log-retail-transaction": {
-    "objectType": "RetailTransaction",
-    "primaryKey": "entityId"
+  "confirm-taxonomy-scheme": {
+    "objectType": "Isic4764SchemeEntry",
+    "primaryKey": "schemeEntryId"
   },
-  "flag-safety-concern": {
-    "objectType": "SafetyConcernFlag",
-    "primaryKey": "entityId"
+  "register-concept-node": {
+    "objectType": "Isic4764ConceptNode",
+    "primaryKey": "conceptNodeId"
   },
-  "place-vendor-order": {
-    "objectType": "VendorOrder",
-    "primaryKey": "entityId"
-  },
-  "assign-floor-staff": {
-    "objectType": "FloorStaffAssignment",
-    "primaryKey": "entityId"
-  },
-  "advance-operation-phase": {
-    "objectType": "StoreOperationPhase",
-    "primaryKey": "entityId"
+  "record-crosswalk-edge": {
+    "objectType": "Isic4764CrosswalkEdge",
+    "primaryKey": "crosswalkEdgeId"
   }
 } as const;
 export type ActionApiName = keyof typeof ACTION_BINDINGS;
